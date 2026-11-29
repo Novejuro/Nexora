@@ -51,5 +51,9 @@ jobs:
         with:
           cmake-version: '4.0.x'
       - run: brew install ninja
-      - run: cmake --preset Release
+      - run: cmake --preset Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
       - run: cmake --build --preset Release --parallel
+      - name: Verify macOS bundle
+        run: |
+          plutil -lint build/Nexora.app/Contents/Info.plist
+          test -x build/Nexora.app/Contents/MacOS/Nexora

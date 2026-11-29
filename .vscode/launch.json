@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Nexora",
+            "name": "Nexora (Windows)",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/Nexora.exe",
@@ -12,6 +12,14 @@
             "externalConsole": false,
             "MIMode": "gdb",
             "miDebuggerPath": "gdb",
+            "preLaunchTask": "CMake: build Release"
+        },
+        {
+            "name": "Nexora (macOS)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Nexora.app/Contents/MacOS/Nexora",
+            "cwd": "${workspaceFolder}",
             "preLaunchTask": "CMake: build Release"
         }
     ]

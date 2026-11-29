@@ -8,7 +8,7 @@ Revision [cd706d5](https://github.com/Novejuro/Nexora/tree/cd706d5d07464a0dc150d
 
 CMake passes the `assets/ui/` project to `slint_target_sources`. Its `slint-project.json` selects `MainWindow.slint` and defines search paths for components and SVGs. The build generates the C++ window interface used by `App.cpp`. The application target has no post-build step that copies the UI files or the Noto font beside the executable.
 
-The window declares a preferred size of 1280 by 720 logical pixels and a minimum of 800 by 500. The toolbar updates the selected page in Slint. The account control emits a callback that the C++ application does not yet handle.
+The window opens at a preferred size of 885 by 606 logical pixels and can resize down to 560 by 320. On the Play page, the landscape grows and shrinks with the window while the launch configuration stays below it. Game version and profile show placeholder values, and the Play game button is disabled until those launcher operations are implemented. The toolbar updates the selected page in Slint. The account control emits a callback that the C++ application does not yet handle.
 
 ## Build and dependencies
 
@@ -24,6 +24,10 @@ Git pins four submodules under `include/`. Their roles during migration are:
 | FreeType | Built from source and made available to the dependency build as `Freetype::Freetype`. |
 
 CMake also fetches SDL3_image 3.4.8 for the RmlUi backend's texture loader and verifies the archive's SHA-256 digest. The repository carries the Noto Sans CJK SC font under `assets/font/`. See the [license notes](../README.md#license) for redistribution terms.
+
+To build with the pinned sources outside `include/`, configure with `-DNEXORA_DEPENDENCY_SOURCE_DIR=<path>` pointing to a directory containing `freetype`, `sdl`, `rmlui`, and `slint`.
+
+On macOS the Release preset builds `build/Nexora.app` with the project's version and a stable bundle identifier. Slint embeds the UI images in the executable so the bundle does not need their source paths. Open it with `open build/Nexora.app` or from Finder. For VS Code debugging, install CodeLLDB and select **Nexora (macOS)**. The Linux and Windows executable paths are unchanged.
 
 ## Launcher operations
 

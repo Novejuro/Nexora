@@ -41,6 +41,15 @@ if(WIN32)
     set_target_properties(${TARGET_NAME} PROPERTIES
         WIN32_EXECUTABLE ON
     )
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    set_target_properties(${TARGET_NAME} PROPERTIES
+        MACOSX_BUNDLE ON
+        MACOSX_BUNDLE_BUNDLE_NAME "Nexora"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "io.github.novejuro.nexora"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        SLINT_EMBED_RESOURCES embed-files
+    )
 endif()
 
 set_target_properties(${TARGET_NAME} PROPERTIES
