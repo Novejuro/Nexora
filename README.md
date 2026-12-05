@@ -22,7 +22,7 @@ cmake --preset Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 cmake --build --preset Release --parallel
 ```
 
-Expect network access on the first build for submodules, SDL3_image 3.4.8, Cargo dependencies, and Corrosion if a suitable installation is unavailable. A local SDL3_image source tree can be supplied with `-DFETCHCONTENT_SOURCE_DIR_SDL3_IMAGE=<path>`. The Release build preset targets `Nexora`. The executable is written to `build/Nexora` or `build/Nexora.exe`.
+Expect network access on the first build for submodules, Cargo dependencies, and Corrosion if a suitable installation is unavailable. The Release build preset targets `Nexora`. The executable is written to `build/Nexora` or `build/Nexora.exe`.
 
 ## Contributing
 
@@ -35,9 +35,7 @@ Nexora's own code is licensed under the [Apache License 2.0](LICENSE). Third-par
 | Component | Terms used by Nexora |
 | --- | --- |
 | Slint framework | [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://github.com/slint-ui/slint/blob/02bb0be28ad031bb84240ae752561f508e1e18e4/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md) for integration in the desktop application. The [upstream license overview](https://github.com/slint-ui/slint/blob/02bb0be28ad031bb84240ae752561f508e1e18e4/LICENSE.md) explains the GPLv3 and commercial alternatives. |
-| SDL3 and SDL3_image | zlib license for [SDL3](https://github.com/libsdl-org/SDL/blob/c8da179691f909734cd1b124c930e49311428996/LICENSE.txt) and [SDL3_image](https://github.com/libsdl-org/SDL_image/blob/release-3.4.8/LICENSE.txt). |
-| RmlUi | [MIT](https://github.com/mikke89/RmlUi/blob/92f0143424a417d6566a2cd037b747b636c6ca8a/LICENSE.txt). Additional notices apply to some bundled files. |
-| FreeType | [FreeType License](https://github.com/freetype/freetype/blob/4fc22c56fca863d74aba9208c31e15aac4299d1d/docs/FTL.TXT). This software is based in part on the work of the FreeType Team (https://freetype.org). |
+| SDL3 | [zlib license](https://github.com/libsdl-org/SDL/blob/c8da179691f909734cd1b124c930e49311428996/LICENSE.txt). |
 | Noto Sans CJK SC font | [SIL Open Font License 1.1](assets/font/OFL.txt). Retain the font's copyright notice and license when redistributing it. |
 
 For Slint attribution, Nexora uses the upstream badge on its public project page. When publishing binaries, keep the badge easily visible on a public page, preferably the download page. The selected license covers Slint integrated in the desktop application and restricts standalone redistribution and applications that expose Slint APIs. Preserve upstream notices and include the licenses and acknowledgments required by the components actually shipped.

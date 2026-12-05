@@ -6,7 +6,7 @@ Use [GitHub Issues](https://github.com/Novejuro/Nexora/issues) to report bugs or
 
 ## Development setup
 
-Follow the [project status](README.md#project-status) and [build instructions](README.md#build) for your checkout. The migration build requires the Slint project files as well as all four initialized submodules. The instructions include compiler selection for a clean build and for an existing GCC checkout.
+Follow the [project status](README.md#project-status) and [build instructions](README.md#build) for your checkout. The build requires the Slint project files and both initialized submodules. The instructions include compiler selection for a clean build and for an existing GCC checkout.
 
 There is no Nexora application test suite yet. Build the application target before submitting a change. For a change to the Slint interface, start the executable, switch between Play, Installations, and Settings, resize the window, and close it. Record the platform, compiler, and checks you ran in the pull request.
 
@@ -14,7 +14,7 @@ There is no Nexora application test suite yet. Build the application target befo
 
 - Keep changes focused and explain the problem they solve.
 - Update the README or architecture notes when setup, behavior, dependencies, or supported platforms change. Include the UI manifest, referenced components, and assets with changes that depend on them.
-- Git pins SDL3, RmlUi, FreeType, and Slint as upstream submodules. Propose revision updates separately and explain the reason and license impact.
+- Git pins SDL3 and Slint as upstream submodules. Propose revision updates separately and explain the reason and license impact.
 - Identify the source and distribution terms of new third-party code, fonts, and artwork, and preserve their notices.
 - Do not commit build output, credentials, or personal information.
 - Use an imperative Conventional Commit subject, for example `docs: clarify build requirements`.
