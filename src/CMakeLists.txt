@@ -14,8 +14,7 @@ add_executable(${TARGET_NAME}
 
 target_link_libraries(${TARGET_NAME}
     PRIVATE
-        RmlUi::RmlUi
-        rmlui_backend_SDL_GL3
+        SDL3::SDL3
         Slint::Slint
 )
 
