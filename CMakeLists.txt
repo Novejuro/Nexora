@@ -20,34 +20,19 @@ if("${CMAKE_BINARY_DIR}" STREQUAL "${OUTPUT_BASE_DIR}")
     )
 endif()
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_BASE_DIR}/$<0:>")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${OUTPUT_BASE_DIR}/$<0:>")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${OUTPUT_INTERMEDIATE_DIR}/lib/$<0:>")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${OUTPUT_BASE_DIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${OUTPUT_BASE_DIR}")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${OUTPUT_INTERMEDIATE_DIR}/lib")
 set(CMAKE_PDB_OUTPUT_DIRECTORY "${OUTPUT_INTERMEDIATE_DIR}/pdb")
 set(CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY "${OUTPUT_INTERMEDIATE_DIR}/pdb")
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 
-add_subdirectory(include/freetype)
-
-if(TARGET freetype AND NOT TARGET Freetype::Freetype)
-    add_library(Freetype::Freetype ALIAS freetype)
-endif()
-# FreeType
-
+# SDL3
 add_subdirectory(include/sdl)
-# SDL
 
-set(RMLUI_SAMPLES OFF CACHE BOOL "" FORCE)
-set(RMLUI_BACKEND "SDL_VK" CACHE STRING "" FORCE)
-set(RMLUI_SDL_VERSION_MAJOR "3" CACHE STRING "" FORCE)
-add_subdirectory(include/rmlui)
-# RmlUi
+# Slint
+add_subdirectory(include/slint)
 
-add_library(SDL::SDL INTERFACE IMPORTED GLOBAL)
-target_link_libraries(SDL::SDL INTERFACE SDL3::SDL3)
-target_compile_definitions(SDL::SDL INTERFACE RMLUI_SDL_VERSION_MAJOR=3)
-
-add_subdirectory(include/rmlui/Backends "${CMAKE_BINARY_DIR}/rmlui-backends")
-
+# Nexora
 add_subdirectory(src)
