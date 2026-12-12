@@ -1,6 +1,6 @@
 # Nexora Launcher
 
-Nexora is an independent, early-stage Minecraft launcher project. Account sign-in, installation, and game launching are still planned.
+Nexora is an independent, early-stage Minecraft launcher project. Account sign-in and installation are still planned.
 
 [![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/02bb0be28ad031bb84240ae752561f508e1e18e4/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
 
@@ -12,13 +12,15 @@ Each startup selects Nexora's own `.minecraft` beside the executable and creates
 
 Open **Game directory** and choose **+ Add directory** to select an existing game root with the system folder picker. Select the folder containing `versions`. Canceling keeps the current directory and version. Custom paths and selections last for the current session. Selecting a directory rescans it. The version list shows **None** when no clients are detected. Nexora does not download game files.
 
+**Play Demo** starts an installed modern vanilla Java Edition client in demo mode. Use a trusted game directory with complete assets and libraries. Versions requiring legacy native extraction and inherited profiles are unsupported. The launcher reports missing dependencies and process exit errors. It does not download missing files.
+
 ## Settings
 
 Nexora loads `config.json` from the user preferences folder on every startup (`%APPDATA%\Nexora` on Windows). When the file is missing, Nexora creates it with defaults and imports the Java path and nonempty arguments from `launch.conf` if present. Empty strings saved in JSON stay empty. If loading fails, Nexora leaves the file untouched and runs with temporary settings.
 
 **Java runtimes** scans installed runtimes at startup and on request. Automatic mode matches the selected game's Java major version, including inherited requirements. Older manifests without a requirement default to Java 8. With no game selected, the newest detected major is shown. Selecting a runtime manually saves the override across restarts and shows a warning for a version mismatch.
 
-**Launch arguments** starts with editable JVM arguments (`-Xmx4G -XX:+UseG1GC`) and game arguments (`--width 1280 --height 720`). **Reset** restores both defaults without changing the Java runtime. **Clear** empties both fields. Use **Save arguments** to persist edits, including empty values, in the user's Nexora preferences folder. Arguments are stored as plain text for future launching. Avoid entering credentials.
+**Launch arguments** starts with editable JVM arguments (`-Xmx4G -XX:+UseG1GC`) and game arguments (`--width 1280 --height 720`). **Reset** restores both defaults without changing the Java runtime. **Clear** empties both fields. Use **Save arguments** to persist edits, including empty values, in the user's Nexora preferences folder. Arguments are stored as plain text and applied on launch. Avoid entering credentials.
 
 ## Build
 

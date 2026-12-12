@@ -3,6 +3,8 @@
 #include "MainWindow.h"
 #include "core/Directory/Directory.hpp"
 #include "core/Java/Java.hpp"
+#include "core/Launch/Launch.hpp"
+#include <SDL3/SDL_process.h>
 #include <SDL3/SDL_filesystem.h>
 #include <SDL3/SDL_messagebox.h>
 
@@ -69,6 +71,7 @@ int App::run() {
     std::vector<Directory::Version> games;
     std::vector<Java::Runtime> runtimes;
     auto updateJava = [&](int index) {
+        window->set_launch_error("");
         int required = index >= 0 && static_cast<size_t>(index) < games.size()
             ? games[index].java : 0;
         auto runtime = Java::resolve(runtimes, required, fromUtf8(settings.executable));
@@ -171,6 +174,43 @@ int App::run() {
     if (!roots[1].empty()) fs::create_directories(roots[1] / "versions", error);
     select(1);
     if (error) window->set_directory_error("Cannot create the Nexora game directory.");
+    std::unique_ptr<SDL_Process, decltype(&SDL_DestroyProcess)> client(nullptr, SDL_DestroyProcess);
+    slint::Timer monitor;
+    window->on_launch([&] {
+        int index = window->get_version_index();
+        if (client || index < 0 || static_cast<size_t>(index) >= games.size()) return;
+        try {
+            const auto& game = games[index];
+            auto java = Java::resolve(runtimes, game.java, fromUtf8(settings.executable));
+            if (!java) throw std::runtime_error("Select Java " + std::to_string(game.java) + " in Settings.");
+            const auto& root = roots.at(window->get_directory_index());
+            auto args = Launch::prepare(root, game, *java, settings);
+            fs::create_directories(root / "versions" / game.id / "nexora-natives");
+            std::vector<const char*> argv;
+            for (const auto& arg : args) argv.push_back(arg.c_str());
+            argv.push_back(nullptr);
+            auto props = SDL_CreateProperties();
+            if (props && SDL_SetPointerProperty(props, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, argv.data())
+                && SDL_SetStringProperty(props, SDL_PROP_PROCESS_CREATE_WORKING_DIRECTORY_STRING,
+                                         Directory::utf8(root).c_str()))
+                client.reset(SDL_CreateProcessWithProperties(props));
+            SDL_DestroyProperties(props);
+            if (!client) throw std::runtime_error(SDL_GetError());
+            window->set_launch_error("");
+            window->set_running(true);
+            monitor.start(slint::TimerMode::Repeated, std::chrono::milliseconds(500), [&] {
+                int code = 0;
+                if (!SDL_WaitProcess(client.get(), false, &code)) return;
+                monitor.stop();
+                client.reset();
+                window->set_running(false);
+                if (code) window->set_launch_error(slint::SharedString(
+                    "Minecraft exited with code " + std::to_string(code) + ". Check logs/latest.log."));
+            });
+        } catch (const std::exception& e) {
+            window->set_launch_error(slint::SharedString(e.what()));
+        }
+    });
     window->run();
     return 0;
 }

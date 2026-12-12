@@ -29,7 +29,9 @@ The repository carries the Noto Sans CJK SC font under `assets/font/`. See the [
 
 ## Launcher operations
 
-`src/core/Java` checks `JAVA_HOME`, `PATH`, Windows JavaSoft registrations and common platform installation folders. It reads runtime versions from `release` files without executing discovered binaries. The app stores the runtime override and both argument strings in `config.json` under SDL's per-user preference path. Account management, installation and game process management remain open design decisions.
+`src/core/Java` checks `JAVA_HOME`, `PATH`, Windows JavaSoft registrations and common platform installation folders. It reads runtime versions from `release` files without executing discovered binaries. The app stores the runtime override and both argument strings in `config.json` under SDL's per-user preference path. Account management and installation remain open design decisions.
+
+`src/core/Launch` prepares the Java argument vector from the selected vanilla manifest, local libraries and saved preferences. SDL3 starts the client in its game directory. A Slint timer polls for exit without blocking the UI.
 
 ## Validation
 

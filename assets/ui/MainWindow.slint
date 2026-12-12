@@ -1,7 +1,7 @@
 import { SettingsPage } from "Settings.slint";
 import { DropDown } from "DropDown.slint";
 import {
-    Label
+    Label, CommandButton
 } from "Controls.slint";
 import {
     Page,
@@ -21,6 +21,9 @@ component Landscape inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
+    callback launch();
+    in property <bool> running;
+    in property <string> launch-error;
     in property <[string]> runtimes;
     in-out property <int> runtime-index;
     in property <string> java-status;
@@ -145,6 +148,22 @@ export component MainWindow inherits Window {
                         selected(index) => { root.select-version(index); }
                     }
                 }
+                VerticalLayout {
+                    alignment: end;
+                    CommandButton {
+                        text: root.running ? @tr("Running") : @tr("Play Demo");
+                        primary: true;
+                        opacity: root.running || root.versions.length == 0 ? 0.5 : 1;
+                        activated => {
+                            if !root.running && root.versions.length > 0 { root.launch(); }
+                        }
+                    }
+                }
+            }
+            if root.launch-error != "" : Label {
+                color: #983a32;
+                text: root.launch-error;
+                overflow: elide;
             }
             if root.directory-error != "" : Label {
                 color: #983a32;
