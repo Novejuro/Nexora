@@ -2,7 +2,9 @@
 
 ## Desktop interface
 
-`Nexora::App::run()` calls `MainWindow::create()->run()` to create the Slint window and start its event loop.
+`Nexora::App::run()` creates the Slint window, connects directory callbacks, scans the portable directory, and starts the event loop.
+
+`src/core/Directory` resolves paths and scans direct children of `versions`. Its C++ JSON reader checks the top-level ID against the folder and manifest filename. Inheritance must resolve locally without cycles. The scanner checks the client JAR's ZIP directory for the main class without extracting files. This is a discovery check. It does not verify bytecode, libraries, assets, or launchability.
 
 Revision [cd706d5](https://github.com/Novejuro/Nexora/tree/cd706d5d07464a0dc150ddc0b61e1f7241de0005) used an SDL3 window. Commit [cbeb4b9](https://github.com/Novejuro/Nexora/commit/cbeb4b9bef82e07dbea58f753bf40add865b2b89) added the Slint submodule, and commit `4ba77a8` moved window creation to Slint.
 

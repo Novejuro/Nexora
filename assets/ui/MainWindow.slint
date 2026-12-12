@@ -1,3 +1,4 @@
+import { Button, ComboBox, LineEdit } from "std-widgets.slint";
 import {
     Label
 } from "Controls.slint";
@@ -19,6 +20,14 @@ component Landscape inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
+    in property <[string]> directories;
+    in property <[string]> versions;
+    in-out property <int> directory-index;
+    in-out property <int> version-index;
+    in property <string> directory-error;
+    in-out property <bool> adding;
+    callback scan-directory(int);
+    callback add-directory(string);
     private property <Page> page: Page.play;
     in property <string> account-name;
     callback account-requested();
@@ -82,6 +91,63 @@ export component MainWindow inherits Window {
                     color: #42664f;
                     font-size: 18px;
                 }
+            }
+        }
+        if root.page == Page.play : VerticalLayout {
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 14px;
+                VerticalLayout {
+                    spacing: 6px;
+                    horizontal-stretch: 2;
+                    min-width: 0px;
+                    Label { text: @tr("Game directory"); font-weight: 600; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        ComboBox {
+                            min-width: 0px;
+                            horizontal-stretch: 1;
+                            model: root.directories;
+                            current-index <=> root.directory-index;
+                            selected(value) => { root.scan-directory(self.current-index); }
+                        }
+                        Button {
+                            text: root.adding ? @tr("Cancel") : @tr("Add directory");
+                            clicked => {
+                                root.adding = !root.adding;
+                                if !root.adding { root.scan-directory(root.directory-index); }
+                            }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 6px;
+                    horizontal-stretch: 1;
+                    min-width: 180px;
+                    Label { text: @tr("Game version"); font-weight: 600; }
+                    ComboBox {
+                        min-width: 0px;
+                        model: root.versions.length == 0 ? ["None"] : root.versions;
+                        enabled: root.versions.length > 0;
+                        current-index <=> root.version-index;
+                    }
+                }
+            }
+            if root.adding : HorizontalLayout {
+                spacing: 8px;
+                path-input := LineEdit {
+                    placeholder-text: @tr("Full path to an existing game directory");
+                    accepted(value) => { root.add-directory(value); }
+                }
+                Button {
+                    text: @tr("Add");
+                    primary: true;
+                    clicked => { root.add-directory(path-input.text); }
+                }
+            }
+            if root.directory-error != "" : Label {
+                color: #983a32;
+                text: root.directory-error;
             }
         }
         if root.page != Page.play : Rectangle {

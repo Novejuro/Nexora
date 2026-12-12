@@ -6,7 +6,11 @@ Nexora is an independent, early-stage Minecraft launcher project. The current wo
 
 ## Project status
 
-The Slint desktop interface has three tabs. Play displays a block-style landscape illustration. Installations and Settings currently show only their page headings. See the [architecture notes](docs/architecture.md) for how Nexora creates the window and which dependencies it builds.
+Play lets you select a Java Edition game directory and an installed version below the landscape. Installations and Settings currently show only their page headings. See the [architecture notes](docs/architecture.md) for implementation details.
+
+Each startup selects Nexora's own `.minecraft` beside the executable and creates its `versions` directory if missing. The Official option reads `%APPDATA%\.minecraft` on Windows, `~/.minecraft` on Ubuntu, or `~/Library/Application Support/minecraft` on macOS.
+
+Use **Add directory** to enter an existing absolute path to the game root containing `versions`. Custom paths and selections last for the current session. Selecting a directory rescans it. The version list shows **None** when no clients are detected. Nexora does not download game files.
 
 ## Build
 
