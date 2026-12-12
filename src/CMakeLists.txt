@@ -9,6 +9,7 @@ add_executable(${TARGET_NAME}
     main.cpp
     app/App.cpp
     core/Directory/Directory.cpp
+    core/Java/Java.cpp
     core/MessageBox/MessageBox.cpp
     # ${PROJECT_FILES} # Add Scanned Files
 )
