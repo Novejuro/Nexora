@@ -13,6 +13,7 @@
 #include <SDL3/SDL_events.h>
 #include <chrono>
 #include <future>
+#include <mutex>
 #include <optional>
 
 namespace Nexora {
@@ -176,42 +177,85 @@ int App::run() {
     if (error) window->set_directory_error("Cannot create the Nexora game directory.");
     std::unique_ptr<SDL_Process, decltype(&SDL_DestroyProcess)> client(nullptr, SDL_DestroyProcess);
     slint::Timer monitor;
+    slint::Timer preparation;
+    std::mutex progressMutex;
+    float fraction = -1;
+    std::string activity;
+    std::future<std::vector<std::string>> pending;
+    std::stop_source cancel;
+    auto startClient = [&](const fs::path& root, const Directory::Version& game,
+                           const std::vector<std::string>& args) {
+        fs::create_directories(root / "versions" / game.id / "nexora-natives");
+        std::vector<const char*> argv;
+        for (const auto& arg : args) argv.push_back(arg.c_str());
+        argv.push_back(nullptr);
+        auto props = SDL_CreateProperties();
+#ifdef _WIN32
+        auto gui = fromUtf8(args.front()).parent_path() / "javaw.exe";
+        auto guiPath = Directory::utf8(gui);
+        if (fs::is_regular_file(gui)) argv.front() = guiPath.c_str();
+        else SDL_SetBooleanProperty(props, SDL_PROP_PROCESS_CREATE_BACKGROUND_BOOLEAN, true);
+#endif
+        if (props && SDL_SetPointerProperty(props, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, argv.data())
+            && SDL_SetStringProperty(props, SDL_PROP_PROCESS_CREATE_WORKING_DIRECTORY_STRING,
+                                     Directory::utf8(root).c_str()))
+            client.reset(SDL_CreateProcessWithProperties(props));
+        SDL_DestroyProperties(props);
+        if (!client) throw std::runtime_error(SDL_GetError());
+        window->set_launch_error("");
+        window->set_running(true);
+        monitor.start(slint::TimerMode::Repeated, std::chrono::milliseconds(500), [&] {
+            int code = 0;
+            if (!SDL_WaitProcess(client.get(), false, &code)) return;
+            monitor.stop();
+            client.reset();
+            window->set_running(false);
+            if (code) window->set_launch_error(slint::SharedString(
+                "Minecraft exited with code " + std::to_string(code) + ". Check logs/latest.log."));
+        });
+    };
     window->on_launch([&] {
         int index = window->get_version_index();
-        if (client || index < 0 || static_cast<size_t>(index) >= games.size()) return;
-        try {
-            const auto& game = games[index];
-            auto java = Java::resolve(runtimes, game.java, fromUtf8(settings.executable));
-            if (!java) throw std::runtime_error("Select Java " + std::to_string(game.java) + " in Settings.");
-            const auto& root = roots.at(window->get_directory_index());
-            auto args = Launch::prepare(root, game, *java, settings);
-            fs::create_directories(root / "versions" / game.id / "nexora-natives");
-            std::vector<const char*> argv;
-            for (const auto& arg : args) argv.push_back(arg.c_str());
-            argv.push_back(nullptr);
-            auto props = SDL_CreateProperties();
-            if (props && SDL_SetPointerProperty(props, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, argv.data())
-                && SDL_SetStringProperty(props, SDL_PROP_PROCESS_CREATE_WORKING_DIRECTORY_STRING,
-                                         Directory::utf8(root).c_str()))
-                client.reset(SDL_CreateProcessWithProperties(props));
-            SDL_DestroyProperties(props);
-            if (!client) throw std::runtime_error(SDL_GetError());
-            window->set_launch_error("");
-            window->set_running(true);
-            monitor.start(slint::TimerMode::Repeated, std::chrono::milliseconds(500), [&] {
-                int code = 0;
-                if (!SDL_WaitProcess(client.get(), false, &code)) return;
-                monitor.stop();
-                client.reset();
-                window->set_running(false);
-                if (code) window->set_launch_error(slint::SharedString(
-                    "Minecraft exited with code " + std::to_string(code) + ". Check logs/latest.log."));
-            });
-        } catch (const std::exception& e) {
-            window->set_launch_error(slint::SharedString(e.what()));
+        if (pending.valid() || client || index < 0 || static_cast<size_t>(index) >= games.size()) return;
+        auto game = games[index];
+        auto java = Java::resolve(runtimes, game.java, fromUtf8(settings.executable));
+        if (!java || java->major != game.java) {
+            window->set_launch_error(slint::SharedString("Select Java " + std::to_string(game.java) + " in Settings."));
+            return;
         }
+        auto root = roots.at(window->get_directory_index());
+        window->set_launch_error("");
+        fraction = -1;
+        activity = "Checking installation";
+        window->set_launch_progress(fraction);
+        window->set_launch_activity(slint::SharedString(activity));
+        window->set_preparing(true);
+        Launch::Progress progress{cancel.get_token(), [&](float value, std::string label) {
+            std::lock_guard lock(progressMutex);
+            fraction = value;
+            activity = std::move(label);
+        }};
+        pending = std::async(std::launch::async, Launch::prepare, root, game, *java, settings,
+                             std::move(progress));
+        using namespace std::chrono_literals;
+        preparation.start(slint::TimerMode::Repeated, 100ms, [&, root, game] {
+            {
+                std::lock_guard lock(progressMutex);
+                window->set_launch_progress(fraction);
+                window->set_launch_activity(slint::SharedString(activity));
+            }
+            if (pending.wait_for(0ms) != std::future_status::ready) return;
+            preparation.stop();
+            window->set_preparing(false);
+            try {
+                startClient(root, game, pending.get());
+            } catch (const std::exception& e) {
+                window->set_launch_error(slint::SharedString(e.what()));
+            }
+        });
     });
     window->run();
+    cancel.request_stop();
     return 0;
 }
 

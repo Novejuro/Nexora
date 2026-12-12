@@ -23,6 +23,9 @@ component Landscape inherits Rectangle {
 export component MainWindow inherits Window {
     callback launch();
     in property <bool> running;
+    in property <bool> preparing;
+    in property <float> launch-progress;
+    in property <string> launch-activity;
     in property <string> launch-error;
     in property <[string]> runtimes;
     in-out property <int> runtime-index;
@@ -126,7 +129,7 @@ export component MainWindow inherits Window {
                     DropDown {
                         accessible-label: @tr("Game directory");
                         min-width: 0px;
-                        enabled: !root.picking-directory;
+                        enabled: !root.picking-directory && !root.preparing;
                         model: root.directories;
                         current-index <=> root.directory-index;
                         selected(index) => { root.scan-directory(index); }
@@ -143,7 +146,7 @@ export component MainWindow inherits Window {
                         accessible-label: @tr("Game version");
                         min-width: 0px;
                         model: root.versions.length == 0 ? ["None"] : root.versions;
-                        enabled: root.versions.length > 0;
+                        enabled: root.versions.length > 0 && !root.preparing;
                         current-index <=> root.version-index;
                         selected(index) => { root.select-version(index); }
                     }
@@ -151,12 +154,48 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     alignment: end;
                     CommandButton {
-                        text: root.running ? @tr("Running") : @tr("Play Demo");
+                        text: root.preparing ? @tr("Preparing...") : root.running ? @tr("Running") : @tr("Play Demo");
                         primary: true;
                         opacity: root.running || root.versions.length == 0 ? 0.5 : 1;
                         activated => {
-                            if !root.running && root.versions.length > 0 { root.launch(); }
+                            if !root.running && !root.preparing && root.versions.length > 0 { root.launch(); }
                         }
+                    }
+                }
+            }
+            if root.preparing || root.running : Rectangle {
+                height: 20px;
+                accessible-role: text;
+                accessible-label: root.running ? @tr("Java process running") : root.launch-activity;
+                track := Rectangle {
+                    height: 6px;
+                    y: 7px;
+                    border-radius: 3px;
+                    background: #dce7df;
+                    Rectangle {
+                        background: #337856;
+                        border-radius: 3px;
+                        width: parent.width * (root.running ? 1 : root.launch-progress < 0
+                            ? 0.22 : clamp(root.launch-progress, 0, 1));
+                        x: !root.running && root.launch-progress < 0
+                            ? (parent.width - self.width) * (0.5 + 0.5 * sin(animation-tick() / 1500ms * 360deg))
+                            : 0px;
+                    }
+                }
+                hover := TouchArea { }
+                if hover.has-hover : Rectangle {
+                    height: 32px;
+                    width: min(parent.width, detail.preferred-width + 24px);
+                    x: clamp(hover.mouse-x - self.width / 2, 0px, parent.width - self.width);
+                    y: -34px;
+                    border-radius: 5px;
+                    background: #23312c;
+                    detail := Label {
+                        x: 12px;
+                        width: parent.width - 24px;
+                        color: white;
+                        text: root.running ? @tr("Java process running") : root.launch-activity;
+                        overflow: elide;
                     }
                 }
             }

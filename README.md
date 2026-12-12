@@ -10,9 +10,9 @@ Play lets you select a Java Edition game directory and an installed version belo
 
 Each startup selects Nexora's own `.minecraft` beside the executable and creates its `versions` directory if missing. The Official option reads `%APPDATA%\.minecraft` on Windows, `~/.minecraft` on Ubuntu, or `~/Library/Application Support/minecraft` on macOS.
 
-Open **Game directory** and choose **+ Add directory** to select an existing game root with the system folder picker. Select the folder containing `versions`. Canceling keeps the current directory and version. Custom paths and selections last for the current session. Selecting a directory rescans it. The version list shows **None** when no clients are detected. Nexora does not download game files.
+Open **Game directory** and choose **+ Add directory** to select an existing game root with the system folder picker. Select the folder containing `versions`. Canceling keeps the current directory and version. Custom paths and selections last for the current session. Selecting a directory rescans it. The version list shows **None** when no clients are detected.
 
-**Play Demo** starts an installed modern vanilla Java Edition client in demo mode. Use a trusted game directory with complete assets and libraries. Versions requiring legacy native extraction and inherited profiles are unsupported. The launcher reports missing dependencies and process exit errors. It does not download missing files.
+**Play Demo** requires a trusted modern vanilla client JAR and matching version JSON. Nexora verifies libraries and assets and downloads missing or damaged dependencies from Mojang over HTTPS. Hover over the progress bar to see the current file or activity. Progress counts files within each preparation stage. A full bar indicates that the Java process has started. Legacy native extraction and inherited profiles are unsupported.
 
 ## Settings
 
@@ -24,7 +24,7 @@ Nexora loads `config.json` from the user preferences folder on every startup (`%
 
 ## Build
 
-Install Git, CMake 4.0 or newer, Ninja, a C++23-capable Clang toolchain, and Rust 1.95 or newer with Cargo. On Windows, the MSYS2 CLANG64 package `mingw-w64-clang-x86_64-rust` provides a compatible Rust compiler and Cargo. On macOS, use Apple Clang and the OpenGL framework from the macOS SDK. On Ubuntu, install `xorg-dev`, `libgl1-mesa-dev`, and `libfontconfig1-dev`.
+Install Git, CMake 4.0 or newer, Ninja, a C++23-capable Clang toolchain, and Rust 1.95 or newer with Cargo. On Windows, the MSYS2 CLANG64 package `mingw-w64-clang-x86_64-rust` provides a compatible Rust compiler and Cargo. On macOS, use Apple Clang and the OpenGL framework from the macOS SDK. On Ubuntu, install `xorg-dev`, `libgl1-mesa-dev`, `libfontconfig1-dev`, and `libsoup-3.0-dev`.
 
 If you previously built with GCC in this checkout, move or delete the old `build/` directory before configuring with Clang.
 
