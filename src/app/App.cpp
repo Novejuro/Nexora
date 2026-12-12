@@ -47,8 +47,12 @@ int App::run() {
         SDL_free(base);
     }
     auto settings = Java::Settings::read(config);
-    window->set_jvm(slint::SharedString(settings.jvm));
-    window->set_game(slint::SharedString(settings.game));
+    auto showArguments = [&](const Java::Settings& values) {
+        window->set_jvm(slint::SharedString(values.jvm));
+        window->set_game(slint::SharedString(values.game));
+    };
+    showArguments(settings);
+    window->on_reset_arguments([&] { showArguments(Java::Settings{}); });
     auto save = [&] {
         window->set_feedback(settings.save(config) ? "Saved" : "Could not save settings.");
     };

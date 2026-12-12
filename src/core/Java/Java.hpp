@@ -12,7 +12,9 @@ struct Runtime {
 };
 
 struct Settings {
-    std::string executable, jvm, game;
+    std::string executable;
+    std::string jvm = "-Xmx4G -XX:+UseG1GC";
+    std::string game = "--width 1280 --height 720";
     static Settings read(const std::filesystem::path& file);
     bool save(const std::filesystem::path& file) const;
 };

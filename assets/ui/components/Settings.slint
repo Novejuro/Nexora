@@ -13,6 +13,7 @@ export component SettingsPage inherits HorizontalLayout {
     callback refresh();
     callback choose(int);
     callback save();
+    callback reset();
 
     spacing: 24px;
     vertical-stretch: 1;
@@ -62,13 +63,11 @@ export component SettingsPage inherits HorizontalLayout {
             ArgumentField {
                 label: @tr("JVM arguments");
                 text <=> root.jvm;
-                hint: "-Xmx4G -XX:+UseG1GC";
             }
             Label { text: @tr("Game arguments"); font-weight: 600; }
             ArgumentField {
                 label: @tr("Game arguments");
                 text <=> root.game;
-                hint: "--width 1280 --height 720";
             }
             HorizontalLayout {
                 alignment: end;
@@ -77,6 +76,7 @@ export component SettingsPage inherits HorizontalLayout {
                     text: @tr("Clear");
                     activated => { root.jvm = ""; root.game = ""; }
                 }
+                CommandButton { text: @tr("Reset"); activated => { root.reset(); } }
                 CommandButton { text: @tr("Save arguments"); primary: true; activated => { root.save(); } }
             }
         }
