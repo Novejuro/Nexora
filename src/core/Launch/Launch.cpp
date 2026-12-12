@@ -1,4 +1,5 @@
 #include "Launch.hpp"
+#include "Dependencies.hpp"
 #include "../Directory/Manifest.hpp"
 
 #include <algorithm>
@@ -88,7 +89,7 @@ void expand(Args& args, const JsonValue& array, const std::map<std::string, std:
 } // namespace
 
 Args prepare(const fs::path& root, const Directory::Version& game,
-             const Java::Runtime& java, const Java::Settings& options) {
+             const Java::Runtime& java, const Java::Settings& options, Progress progress) {
     if (java.major != game.java)
         throw runtime_error("Select Java " + std::to_string(game.java) + " in Settings.");
     requireFile(java.executable);
@@ -111,7 +112,7 @@ Args prepare(const fs::path& root, const Directory::Version& game,
     auto index = m["assetIndex"]["id"].text;
     if (index.empty() || index.find_first_of("/\\:") != std::string::npos)
         throw runtime_error("Invalid asset index.");
-    requireFile(root / "assets/indexes" / (index + ".json"));
+    progress.total = std::count_if(m["libraries"].items.begin(), m["libraries"].items.end(), allowed);
     std::string cp;
     for (const auto& lib : m["libraries"].items) {
         if (!allowed(lib)) continue;
@@ -121,11 +122,14 @@ Args prepare(const fs::path& root, const Directory::Version& game,
         if (rel.empty() || rel.has_root_path() || std::find(rel.begin(), rel.end(), "..") != rel.end())
             throw runtime_error("Invalid library path.");
         auto path = root / "libraries" / rel;
-        requireFile(path);
+        ensureLibrary(root, lib["downloads"]["artifact"], progress);
         cp += utf8(path) + separator;
     }
     auto jar = fs::path(base) += ".jar";
     requireFile(jar);
+    progress.total = 0;
+    ensureAssets(root, m["assetIndex"], progress);
+    progress.update("Preparing Java");
     cp += utf8(jar);
     auto natives = root / "versions" / game.id / "nexora-natives";
     std::map<std::string, std::string> vars{

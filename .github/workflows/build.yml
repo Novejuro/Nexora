@@ -37,7 +37,7 @@ jobs:
         with:
           cmake-version: '4.0.x'
       - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y ninja-build clang xorg-dev libgl1-mesa-dev libfontconfig1-dev
+        run: sudo apt-get update && sudo apt-get install -y ninja-build clang xorg-dev libgl1-mesa-dev libfontconfig1-dev libsoup-3.0-dev
       - run: cmake --preset Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
       - run: cmake --build --preset Release --parallel
 
