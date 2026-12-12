@@ -1,4 +1,5 @@
 #include "Java.hpp"
+#include "../JsonReader.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -14,11 +15,80 @@
 namespace Nexora::Java {
 namespace fs = std::filesystem;
 
-Settings Settings::read(const fs::path& file) {
-    std::ifstream stream(file);
+namespace {
+class ConfigReader : private JsonReader {
+public:
+    explicit ConfigReader(std::string_view data) : JsonReader(data) {}
+
+    bool read(Settings& settings) {
+        space();
+        if (!take('{')) return false;
+        space();
+        if (!take('}')) {
+            std::set<std::string> keys;
+            do {
+                space();
+                std::string key, value;
+                if (!string(key) || !keys.insert(key).second) return false;
+                space();
+                if (!take(':')) return false;
+                space();
+                if (!string(value) || value.find('\0') != std::string::npos) return false;
+                if (key == "javaExecutable") settings.executable = value;
+                else if (key == "jvmArguments") settings.jvm = value;
+                else if (key == "gameArguments") settings.game = value;
+                else return false;
+                space();
+            } while (take(','));
+            if (!take('}')) return false;
+        }
+        space();
+        return input.empty();
+    }
+};
+
+std::string encode(std::string_view value) {
+    constexpr char hex[] = "0123456789abcdef";
+    std::string out = "\"";
+    for (unsigned char c : value) {
+        if (c < 32) {
+            out += "\\u00";
+            out += hex[c >> 4];
+            out += hex[c & 15];
+        } else {
+            if (c == '"' || c == '\\') out += '\\';
+            out += static_cast<char>(c);
+        }
+    }
+    return out + '"';
+}
+} // namespace
+
+Settings Settings::read(const fs::path& file, bool& ok) {
+    ok = false;
+    if (file.empty()) return {};
     Settings options;
-    if (!(stream >> std::quoted(options.executable) >> std::quoted(options.jvm)
-                 >> std::quoted(options.game))) return {};
+    std::error_code ec;
+    if (fs::exists(file, ec)) {
+        auto size = fs::file_size(file, ec);
+        if (ec || size > 1024 * 1024) return {};
+        std::ifstream stream(file, std::ios::binary);
+        std::string data(size, '\0');
+        if (!stream.read(data.data(), size) || !ConfigReader(data).read(options)) return {};
+        ok = true;
+        return options;
+    }
+    if (ec) return {};
+
+    // Earlier builds wrote empty arguments when only the runtime was changed.
+    std::ifstream legacy(file.parent_path() / "launch.conf");
+    std::string executable, jvm, game;
+    if (legacy >> std::quoted(executable) >> std::quoted(jvm) >> std::quoted(game)) {
+        options.executable = executable;
+        if (!jvm.empty()) options.jvm = jvm;
+        if (!game.empty()) options.game = game;
+    }
+    ok = options.save(file);
     return options;
 }
 
@@ -26,9 +96,10 @@ bool Settings::save(const fs::path& file) const {
     if (file.empty()) return false;
     auto temp = file;
     temp += ".tmp";
-    std::ofstream stream(temp);
-    stream << std::quoted(executable) << '\n' << std::quoted(jvm) << '\n'
-           << std::quoted(game) << '\n';
+    std::ofstream stream(temp, std::ios::binary);
+    stream << "{\n  \"javaExecutable\": " << encode(executable)
+           << ",\n  \"jvmArguments\": " << encode(jvm)
+           << ",\n  \"gameArguments\": " << encode(game) << "\n}\n";
     stream.close();
     if (!stream) return false;
     std::error_code ec;

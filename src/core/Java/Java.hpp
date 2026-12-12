@@ -15,7 +15,7 @@ struct Settings {
     std::string executable;
     std::string jvm = "-Xmx4G -XX:+UseG1GC";
     std::string game = "--width 1280 --height 720";
-    static Settings read(const std::filesystem::path& file);
+    static Settings read(const std::filesystem::path& file, bool& ok);
     bool save(const std::filesystem::path& file) const;
 };
 

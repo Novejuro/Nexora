@@ -4,6 +4,7 @@
 #include "core/Directory/Directory.hpp"
 #include "core/Java/Java.hpp"
 #include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_messagebox.h>
 
 #include <algorithm>
 #include <SDL3/SDL_dialog.h>
@@ -43,10 +44,13 @@ int App::run() {
 
     fs::path config;
     if (char* base = SDL_GetPrefPath("", "Nexora")) {
-        config = fromUtf8(base) / "launch.conf";
+        config = fromUtf8(base) / "config.json";
         SDL_free(base);
     }
-    auto settings = Java::Settings::read(config);
+    bool configReady = false;
+    auto settings = Java::Settings::read(config, configReady);
+    if (!configReady) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_WARNING, "Nexora",
+        "Could not load or create config.json. Settings will only apply to this session.", nullptr);
     auto showArguments = [&](const Java::Settings& values) {
         window->set_jvm(slint::SharedString(values.jvm));
         window->set_game(slint::SharedString(values.game));
@@ -54,7 +58,7 @@ int App::run() {
     showArguments(settings);
     window->on_reset_arguments([&] { showArguments(Java::Settings{}); });
     auto save = [&] {
-        window->set_feedback(settings.save(config) ? "Saved" : "Could not save settings.");
+        window->set_feedback(configReady && settings.save(config) ? "Saved" : "Could not save settings.");
     };
     window->on_save_arguments([&] {
         settings.jvm = std::string_view(window->get_jvm());
