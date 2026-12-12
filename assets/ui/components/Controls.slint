@@ -5,6 +5,8 @@ export component Label inherits Text {
 }
 
 export component Action inherits Rectangle {
+    out property <bool> hovered: touch.has-hover;
+    out property <bool> pressed: touch.pressed;
     callback activated();
     accessible-role: button;
     accessible-action-default => {
@@ -30,11 +32,67 @@ export component Action inherits Rectangle {
             return reject;
         }
     }
-    TouchArea {
+    touch := TouchArea {
         mouse-cursor: MouseCursor.pointer;
         clicked => {
             focus.focus();
             root.activated();
         }
+    }
+}
+
+export component ArgumentField inherits Rectangle {
+    in-out property <string> text <=> editor.text;
+    in property <string> hint;
+    in property <string> label;
+    forward-focus: editor;
+    height: 36px;
+    min-width: 0px;
+    horizontal-stretch: 1;
+    background: white;
+    border-radius: 6px;
+    border-color: editor.has-focus ? #337856 : #c8d6ce;
+    border-width: editor.has-focus ? 2px : 1px;
+
+    Rectangle {
+        x: 10px;
+        width: parent.width - 20px;
+        clip: true;
+        if root.text == "" : Label {
+            text: root.hint;
+            color: #68766e;
+            overflow: elide;
+        }
+        editor := TextInput {
+            accessible-label: root.label;
+            single-line: true;
+            width: parent.width;
+            height: parent.height;
+            vertical-alignment: center;
+            font-size: 14px;
+            color: #23312c;
+            selection-background-color: #337856;
+            selection-foreground-color: white;
+        }
+    }
+}
+
+export component CommandButton inherits Action {
+    in property <string> text;
+    in property <bool> primary;
+    accessible-label: root.text;
+    height: 36px;
+    width: max(80px, caption.preferred-width + 32px);
+    border-radius: 6px;
+    border-width: self.focused ? 2px : 1px;
+    border-color: self.focused ? #163e2b : self.primary ? #286846 : #c8d6ce;
+    background: self.primary
+        ? (self.pressed ? #17472f : self.hovered ? #22603f : #2b754e)
+        : (self.pressed ? #dcefe2 : self.hovered ? #edf5ef : white);
+    caption := Label {
+        text: root.text;
+        horizontal-alignment: center;
+        font-weight: 600;
+        color: root.primary ? white : #23312c;
     }
 }

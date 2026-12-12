@@ -1,5 +1,4 @@
-import { Button, LineEdit } from "std-widgets.slint";
-import { Label, Action } from "Controls.slint";
+import { Label, Action, ArgumentField, CommandButton } from "Controls.slint";
 import { DropDown } from "DropDown.slint";
 
 export component SettingsPage inherits HorizontalLayout {
@@ -45,7 +44,7 @@ export component SettingsPage inherits HorizontalLayout {
             HorizontalLayout {
                 Label { text: @tr("Java runtime"); font-weight: 700; font-size: 18px; }
                 Rectangle { horizontal-stretch: 1; }
-                Button { text: @tr("Rescan"); clicked => { root.refresh(); } }
+                CommandButton { text: @tr("Rescan"); activated => { root.refresh(); } }
             }
             DropDown {
                 accessible-label: @tr("Java runtime");
@@ -60,17 +59,25 @@ export component SettingsPage inherits HorizontalLayout {
         if root.section == 1 : VerticalLayout {
             spacing: 10px;
             Label { text: @tr("JVM arguments"); font-weight: 600; }
-            LineEdit { text <=> root.jvm; placeholder-text: "-Xmx4G -XX:+UseG1GC"; }
+            ArgumentField {
+                label: @tr("JVM arguments");
+                text <=> root.jvm;
+                hint: "-Xmx4G -XX:+UseG1GC";
+            }
             Label { text: @tr("Game arguments"); font-weight: 600; }
-            LineEdit { text <=> root.game; placeholder-text: "--width 1280 --height 720"; }
+            ArgumentField {
+                label: @tr("Game arguments");
+                text <=> root.game;
+                hint: "--width 1280 --height 720";
+            }
             HorizontalLayout {
                 alignment: end;
                 spacing: 8px;
-                Button {
+                CommandButton {
                     text: @tr("Clear");
-                    clicked => { root.jvm = ""; root.game = ""; }
+                    activated => { root.jvm = ""; root.game = ""; }
                 }
-                Button { text: @tr("Save arguments"); primary: true; clicked => { root.save(); } }
+                CommandButton { text: @tr("Save arguments"); primary: true; activated => { root.save(); } }
             }
         }
         Label { text: root.feedback; color: #42664f; }
