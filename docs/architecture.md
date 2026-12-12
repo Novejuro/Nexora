@@ -33,6 +33,16 @@ The repository carries the Noto Sans CJK SC font under `assets/font/`. See the [
 
 `src/core/Launch` prepares the Java argument vector from the selected vanilla manifest, local libraries and saved preferences. SDL3 starts the client in its game directory. A Slint timer polls for exit without blocking the UI.
 
+### Launch preparation
+
+When the user selects **Play Demo**, the app checks that the Java major version matches the game and captures the selected directory, version, runtime and saved arguments. It runs preparation on a background thread. While preparation is active, Play disables directory and version changes and ignores repeated launch requests.
+
+`src/core/Launch/Dependencies.cpp` checks platform libraries, the asset index and individual asset objects against the SHA-1 values in the local version manifest and asset index. Matching files are reused. The client JAR and version manifest must already exist.
+
+`src/core/Download` uses WinHTTP on Windows, Foundation on macOS and libsoup 3 on Linux. Downloads run inside the launcher. The dependency manager writes each download to a temporary file and verifies its checksum before replacing the destination. A failed download or checksum mismatch stops preparation and leaves the existing file in place.
+
+A Slint timer polls the worker every 100 ms. A mutex protects the current activity and progress fraction. Libraries and asset objects each have their own file count. The bar animates when the count is unknown. Hovering shows the activity or file name. A full bar means the Java process started. The launcher does not detect when Minecraft reaches its main menu.
+
 ## Validation
 
 The workflow defines compilation jobs for Windows (MSYS2 CLANG64), Ubuntu, and macOS. The Ubuntu job explicitly selects `clang` for C and `clang++` for C++ when configuring the Release preset. Runtime support requires separate verification of window creation, tab navigation, input, display scaling, and shutdown on each platform.

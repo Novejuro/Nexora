@@ -6,6 +6,8 @@ Nexora is an independent, early-stage Minecraft launcher project. Account sign-i
 
 ## Project status
 
+Windows builds and individual download and configuration checks have passed locally. A complete Minecraft demo launch remains unverified. The CI workflow builds for Windows, Ubuntu and macOS. Runtime behavior on Ubuntu and macOS still needs testing.
+
 Play lets you select a Java Edition game directory and an installed version below the landscape. Installations currently shows only its page heading. See the [architecture notes](docs/architecture.md) for implementation details.
 
 Each startup selects Nexora's own `.minecraft` beside the executable and creates its `versions` directory if missing. The Official option reads `%APPDATA%\.minecraft` on Windows, `~/.minecraft` on Ubuntu, or `~/Library/Application Support/minecraft` on macOS.
@@ -18,7 +20,7 @@ Open **Game directory** and choose **+ Add directory** to select an existing gam
 
 Nexora loads `config.json` from the user preferences folder on every startup (`%APPDATA%\Nexora` on Windows). When the file is missing, Nexora creates it with defaults and imports the Java path and nonempty arguments from `launch.conf` if present. Empty strings saved in JSON stay empty. If loading fails, Nexora leaves the file untouched and runs with temporary settings.
 
-**Java runtimes** scans installed runtimes at startup and on request. Automatic mode matches the selected game's Java major version, including inherited requirements. Older manifests without a requirement default to Java 8. With no game selected, the newest detected major is shown. Selecting a runtime manually saves the override across restarts and shows a warning for a version mismatch.
+**Java runtimes** scans installed runtimes at startup and on request. Automatic mode matches the selected game's Java major version, including inherited requirements. Older manifests without a requirement default to Java 8. With no game selected, the newest detected major is shown. A manual selection persists across restarts. Settings warns when the selected Java major version differs from the game's requirement. Play Demo blocks launch if the runtime is missing or its major version differs. Choose **Automatic** or select a matching runtime in Settings.
 
 **Launch arguments** starts with editable JVM arguments (`-Xmx4G -XX:+UseG1GC`) and game arguments (`--width 1280 --height 720`). **Reset** restores both defaults without changing the Java runtime. **Clear** empties both fields. Use **Save arguments** to persist edits, including empty values, in the user's Nexora preferences folder. Arguments are stored as plain text and applied on launch. Avoid entering credentials.
 
@@ -50,6 +52,7 @@ Nexora's own code is licensed under the [Apache License 2.0](LICENSE). Third-par
 | --- | --- |
 | Slint framework | [Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0](https://github.com/slint-ui/slint/blob/02bb0be28ad031bb84240ae752561f508e1e18e4/LICENSES/LicenseRef-Slint-Royalty-free-2.0.md) for integration in the desktop application. The [upstream license overview](https://github.com/slint-ui/slint/blob/02bb0be28ad031bb84240ae752561f508e1e18e4/LICENSE.md) explains the GPLv3 and commercial alternatives. |
 | SDL3 | [zlib license](https://github.com/libsdl-org/SDL/blob/c8da179691f909734cd1b124c930e49311428996/LICENSE.txt). |
+| libsoup 3 (Linux) | [GNU Lesser General Public License 2.1 or later](https://gitlab.gnome.org/GNOME/libsoup/-/blob/main/COPYING). Linux builds link to the system library. If bundling it, preserve its notices, include the license, and meet the applicable source and relinking requirements. |
 | Noto Sans CJK SC font | [SIL Open Font License 1.1](assets/font/OFL.txt). Retain the font's copyright notice and license when redistributing it. |
 
 For Slint attribution, Nexora uses the upstream badge on its public project page. When publishing binaries, keep the badge easily visible on a public page, preferably the download page. The selected license covers Slint integrated in the desktop application and restricts standalone redistribution and applications that expose Slint APIs. Preserve upstream notices and include the licenses and acknowledgments required by the components actually shipped.

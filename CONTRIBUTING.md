@@ -10,6 +10,13 @@ Follow the [project status](README.md#project-status) and [build instructions](R
 
 There is no Nexora application test suite yet. Build the application target before submitting a change. For a change to the Slint interface, start the executable, switch between Play, Installations, and Settings, resize the window, and close it. Record the platform, compiler, and checks you ran in the pull request.
 
+For changes to launcher behavior, run the relevant checks below in a disposable game directory with an isolated user profile. Record any skipped checks and their reasons.
+
+- **Configuration**. Start with no configuration and check the defaults. Save custom and empty arguments, restart and verify both. Check migration from `launch.conf` and confirm malformed JSON remains untouched.
+- **Java**. Rescan installed runtimes. Switch between game versions with different Java requirements, check automatic selection and confirm that a mismatched manual override blocks launch.
+- **Downloads**. Check offline reuse of verified files. Remove or damage a test dependency and verify that preparation restores it. Simulate a checksum failure and confirm the previous file survives. Check the progress bar and hover text.
+- **Launch**. Use a trusted modern vanilla installation. Confirm the demo reaches the main menu, repeated clicks start only one process and exiting restores the Play button. Check error reporting for a nonzero exit. Record separately whether a test client or Minecraft itself ran.
+
 ## Pull requests
 
 - Keep changes focused and explain the problem they solve.
