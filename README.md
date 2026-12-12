@@ -10,7 +10,7 @@ Play lets you select a Java Edition game directory and an installed version belo
 
 Each startup selects Nexora's own `.minecraft` beside the executable and creates its `versions` directory if missing. The Official option reads `%APPDATA%\.minecraft` on Windows, `~/.minecraft` on Ubuntu, or `~/Library/Application Support/minecraft` on macOS.
 
-Use **Add directory** to enter an existing absolute path to the game root containing `versions`. Custom paths and selections last for the current session. Selecting a directory rescans it. The version list shows **None** when no clients are detected. Nexora does not download game files.
+Open **Game directory** and choose **+ Add directory** to select an existing game root with the system folder picker. Select the folder containing `versions`. Canceling keeps the current directory and version. Custom paths and selections last for the current session. Selecting a directory rescans it. The version list shows **None** when no clients are detected. Nexora does not download game files.
 
 ## Build
 

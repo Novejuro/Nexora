@@ -6,6 +6,9 @@ export component DropDown inherits Rectangle {
     in property <bool> enabled: true;
     in-out property <int> current-index: 0;
     callback selected(int);
+    in property <string> action-text;
+    callback action();
+    private property <bool> has-action: action-text != "";
 
     private property <bool> active: enabled && model.length > 0;
     private property <int> cursor;
@@ -36,11 +39,15 @@ export component DropDown inherits Rectangle {
     }
 
     function choose(index: int) {
+        menu.close();
+        if root.active && root.has-action && index == root.model.length {
+            root.action();
+            return;
+        }
         if root.active && index >= 0 && index < root.model.length {
             root.current-index = index;
             root.selected(index);
         }
-        menu.close();
     }
 
     caption := Label {
@@ -78,7 +85,7 @@ export component DropDown inherits Rectangle {
     }
     menu := PopupWindow {
         width: root.width;
-        height: root.rows * root.row-height + 8px;
+        height: (root.rows + (root.has-action ? 1 : 0)) * root.row-height + 8px;
         y: -self.height - 4px;
         close-policy: close-on-click-outside;
         forward-focus: navigation;
@@ -93,7 +100,7 @@ export component DropDown inherits Rectangle {
                 } else if event.text == Key.UpArrow {
                     root.cursor = max(0, root.cursor - 1);
                 } else if event.text == Key.DownArrow {
-                    root.cursor = min(root.model.length - 1, root.cursor + 1);
+                    root.cursor = min(root.model.length - (root.has-action ? 0 : 1), root.cursor + 1);
                 } else {
                     return reject;
                 }
@@ -108,8 +115,8 @@ export component DropDown inherits Rectangle {
                     x: 4px;
                     y: 4px;
                     width: parent.width - 8px;
-                    height: parent.height - 8px;
-                    content-y: -max(0, root.cursor - root.rows + 1) * root.row-height;
+                    height: root.rows * root.row-height;
+                    content-y: -max(0, min(root.cursor + 1, root.model.length) - root.rows) * root.row-height;
                     VerticalLayout {
                         alignment: start;
                         for value[index] in root.model : Rectangle {
@@ -129,6 +136,26 @@ export component DropDown inherits Rectangle {
                                 clicked => { root.choose(index); }
                             }
                         }
+                    }
+                }
+                if root.has-action : Rectangle {
+                    x: 4px;
+                    y: 4px + root.rows * root.row-height;
+                    width: parent.width - 8px;
+                    height: root.row-height;
+                    background: add-hit.has-hover || root.cursor == root.model.length
+                        ? #dcefe2 : #f4f8f5;
+                    Rectangle { y: 0px; height: 1px; background: #c8d6ce; }
+                    Label {
+                        x: 8px;
+                        width: parent.width - 16px;
+                        text: root.action-text;
+                        color: #246342;
+                        font-weight: 600;
+                    }
+                    add-hit := TouchArea {
+                        mouse-cursor: MouseCursor.pointer;
+                        clicked => { root.choose(root.model.length); }
                     }
                 }
             }

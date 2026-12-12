@@ -1,4 +1,3 @@
-import { Button, LineEdit } from "std-widgets.slint";
 import { DropDown } from "DropDown.slint";
 import {
     Label
@@ -26,9 +25,9 @@ export component MainWindow inherits Window {
     in-out property <int> directory-index;
     in-out property <int> version-index;
     in property <string> directory-error;
-    in-out property <bool> adding;
+    in property <bool> picking-directory;
     callback scan-directory(int);
-    callback add-directory(string);
+    callback add-directory();
     private property <Page> page: Page.play;
     in property <string> account-name;
     callback account-requested();
@@ -103,23 +102,15 @@ export component MainWindow inherits Window {
                     horizontal-stretch: 2;
                     min-width: 0px;
                     Label { text: @tr("Game directory"); font-weight: 600; }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        DropDown {
-                            accessible-label: @tr("Game directory");
-                            min-width: 0px;
-                            horizontal-stretch: 1;
-                            model: root.directories;
-                            current-index <=> root.directory-index;
-                            selected(index) => { root.scan-directory(index); }
-                        }
-                        Button {
-                            text: root.adding ? @tr("Cancel") : @tr("Add directory");
-                            clicked => {
-                                root.adding = !root.adding;
-                                if !root.adding { root.scan-directory(root.directory-index); }
-                            }
-                        }
+                    DropDown {
+                        accessible-label: @tr("Game directory");
+                        min-width: 0px;
+                        enabled: !root.picking-directory;
+                        model: root.directories;
+                        current-index <=> root.directory-index;
+                        selected(index) => { root.scan-directory(index); }
+                        action-text: @tr("+ Add directory");
+                        action => { root.add-directory(); }
                     }
                 }
                 VerticalLayout {
@@ -134,18 +125,6 @@ export component MainWindow inherits Window {
                         enabled: root.versions.length > 0;
                         current-index <=> root.version-index;
                     }
-                }
-            }
-            if root.adding : HorizontalLayout {
-                spacing: 8px;
-                path-input := LineEdit {
-                    placeholder-text: @tr("Full path to an existing game directory");
-                    accepted(value) => { root.add-directory(value); }
-                }
-                Button {
-                    text: @tr("Add");
-                    primary: true;
-                    clicked => { root.add-directory(path-input.text); }
                 }
             }
             if root.directory-error != "" : Label {

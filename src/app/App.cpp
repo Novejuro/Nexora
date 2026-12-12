@@ -4,8 +4,25 @@
 #include "core/Directory/Directory.hpp"
 
 #include <algorithm>
+#include <SDL3/SDL_dialog.h>
+#include <SDL3/SDL_events.h>
+#include <chrono>
+#include <future>
+#include <optional>
 
 namespace Nexora {
+
+namespace {
+using FolderResult = std::optional<std::string>;
+
+// SDL may deliver the result on another thread and frees the paths on return.
+void SDLCALL folderChosen(void* data, const char* const* files, int) {
+    std::unique_ptr<std::promise<FolderResult>> result(
+        static_cast<std::promise<FolderResult>*>(data));
+    if (!files) result->set_value(std::nullopt);
+    else result->set_value(files[0] ? files[0] : "");
+}
+} // namespace
 
 int App::run() {
     namespace fs = std::filesystem;
@@ -29,12 +46,12 @@ int App::run() {
         window->set_directory_error(error ? "Cannot read this game directory." : "");
     };
     window->on_scan_directory(select);
-    window->on_add_directory([&](slint::SharedString input) {
+    auto addDirectory = [&](const std::string& input) {
         auto path = fs::path(std::u8string_view(
             reinterpret_cast<const char8_t*>(input.data()), input.size()));
         std::error_code error;
         if (!path.is_absolute() || !fs::is_directory(path, error)) {
-            window->set_directory_error("Enter the full path to an existing directory.");
+            window->set_directory_error("The selected directory is unavailable.");
             return;
         }
         auto match = std::find_if(roots.begin(), roots.end(), [&](const auto& root) {
@@ -43,10 +60,31 @@ int App::run() {
         int index = static_cast<int>(match - roots.begin());
         if (match == roots.end()) {
             roots.push_back(path);
-            names->push_back(input);
+            names->push_back(slint::SharedString(input));
         }
-        window->set_adding(false);
         select(index);
+    };
+
+    slint::Timer poll;
+    std::future<FolderResult> folder;
+    window->on_add_directory([&] {
+        using namespace std::chrono_literals;
+        if (folder.valid()) return;
+        window->set_picking_directory(true);
+        auto result = std::make_unique<std::promise<FolderResult>>();
+        folder = result->get_future();
+        SDL_ShowOpenFolderDialog(folderChosen, result.release(), nullptr, nullptr, false);
+        poll.start(slint::TimerMode::Repeated, 40ms, [&] {
+#ifdef __linux__
+            SDL_PumpEvents();
+#endif
+            if (folder.wait_for(0ms) != std::future_status::ready) return;
+            poll.stop();
+            window->set_picking_directory(false);
+            auto path = folder.get();
+            if (!path) window->set_directory_error("Could not open the folder picker.");
+            else if (!path->empty()) addDirectory(*path);
+        });
     });
 
     std::error_code error;

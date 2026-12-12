@@ -23,7 +23,7 @@ Git pins two submodules under `include/`:
 | Dependency | Role |
 | --- | --- |
 | Slint | Compiles the UI and provides the window runtime. Its C++ integration uses Corrosion and requires Rust 1.95 or newer with Cargo. |
-| SDL3 | Provides the SDL main header and native message-box helpers. |
+| SDL3 | Provides the SDL main header, native message boxes, and the system folder picker. |
 
 The repository carries the Noto Sans CJK SC font under `assets/font/`. See the [license notes](../README.md#license) for redistribution terms.
 
