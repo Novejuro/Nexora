@@ -2,6 +2,8 @@
 
 ## Desktop interface
 
+Play shares the Slint `DropDown` component in `assets/ui/components/` between the directory and version selectors. Arrow keys move the highlight, Enter confirms, and Escape cancels.
+
 `Nexora::App::run()` creates the Slint window, connects directory callbacks, scans the portable directory, and starts the event loop.
 
 `src/core/Directory` resolves paths and scans direct children of `versions`. Its C++ JSON reader checks the top-level ID against the folder and manifest filename. Inheritance must resolve locally without cycles. The scanner checks the client JAR's ZIP directory for the main class without extracting files. This is a discovery check. It does not verify bytecode, libraries, assets, or launchability.

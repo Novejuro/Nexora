@@ -1,4 +1,5 @@
-import { Button, ComboBox, LineEdit } from "std-widgets.slint";
+import { Button, LineEdit } from "std-widgets.slint";
+import { DropDown } from "DropDown.slint";
 import {
     Label
 } from "Controls.slint";
@@ -104,12 +105,13 @@ export component MainWindow inherits Window {
                     Label { text: @tr("Game directory"); font-weight: 600; }
                     HorizontalLayout {
                         spacing: 8px;
-                        ComboBox {
+                        DropDown {
+                            accessible-label: @tr("Game directory");
                             min-width: 0px;
                             horizontal-stretch: 1;
                             model: root.directories;
                             current-index <=> root.directory-index;
-                            selected(value) => { root.scan-directory(self.current-index); }
+                            selected(index) => { root.scan-directory(index); }
                         }
                         Button {
                             text: root.adding ? @tr("Cancel") : @tr("Add directory");
@@ -125,7 +127,8 @@ export component MainWindow inherits Window {
                     horizontal-stretch: 1;
                     min-width: 180px;
                     Label { text: @tr("Game version"); font-weight: 600; }
-                    ComboBox {
+                    DropDown {
+                        accessible-label: @tr("Game version");
                         min-width: 0px;
                         model: root.versions.length == 0 ? ["None"] : root.versions;
                         enabled: root.versions.length > 0;
