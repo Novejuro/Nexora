@@ -1,3 +1,4 @@
+import { SettingsPage } from "Settings.slint";
 import { DropDown } from "DropDown.slint";
 import {
     Label
@@ -20,6 +21,21 @@ component Landscape inherits Rectangle {
 }
 
 export component MainWindow inherits Window {
+    in property <[string]> runtimes;
+    in-out property <int> runtime-index;
+    in property <string> java-status;
+    in property <string> java-path;
+    in-out property <string> jvm;
+    in-out property <string> game;
+    in-out property <string> feedback;
+    private property <int> section;
+    callback refresh-java();
+    callback choose-java(int);
+    callback save-arguments();
+    callback select-version(int);
+    changed jvm => { root.feedback = ""; }
+    changed game => { root.feedback = ""; }
+    changed section => { root.feedback = ""; }
     in property <[string]> directories;
     in property <[string]> versions;
     in-out property <int> directory-index;
@@ -125,6 +141,7 @@ export component MainWindow inherits Window {
                         model: root.versions.length == 0 ? ["None"] : root.versions;
                         enabled: root.versions.length > 0;
                         current-index <=> root.version-index;
+                        selected(index) => { root.select-version(index); }
                     }
                 }
             }
@@ -133,7 +150,20 @@ export component MainWindow inherits Window {
                 text: root.directory-error;
             }
         }
-        if root.page != Page.play : Rectangle {
+        if root.page == Page.settings : SettingsPage {
+            section <=> root.section;
+            runtimes: root.runtimes;
+            runtime-index <=> root.runtime-index;
+            status: root.java-status;
+            path: root.java-path;
+            feedback: root.feedback;
+            jvm <=> root.jvm;
+            game <=> root.game;
+            refresh => { root.refresh-java(); }
+            choose(index) => { root.choose-java(index); }
+            save => { root.save-arguments(); }
+        }
+        if root.page == Page.installations : Rectangle {
             vertical-stretch: 1;
         }
     }

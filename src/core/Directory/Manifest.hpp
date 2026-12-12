@@ -1,12 +1,14 @@
 #pragma once
 
 #include <optional>
+#include <charconv>
 #include <string>
 #include <string_view>
 
 namespace Nexora {
 
 struct Manifest {
+    int java = 0;
     std::string id, parent, jar, mainClass;
 };
 
@@ -122,7 +124,7 @@ class ManifestReader {
         return true;
     }
 
-    bool object(int depth) {
+    bool object(int depth, bool javaVersion = false) {
         if (!take('{')) return false;
         space();
         if (take('}')) return true;
@@ -140,7 +142,13 @@ class ManifestReader {
                 if (key == "jar") field = &result.jar;
                 if (key == "mainClass") field = &result.mainClass;
             }
-            if (field) {
+            if (depth == 0 && key == "javaVersion" && peek() == '{') {
+                if (!object(1, true)) return false;
+            } else if (javaVersion && key == "majorVersion") {
+                auto [end, error] = std::from_chars(input.data(), input.data() + input.size(), result.java);
+                if (error != std::errc{} || result.java <= 0) return false;
+                input.remove_prefix(end - input.data());
+            } else if (field) {
                 if (!field->empty() || !string(*field) || field->empty()) return false;
             } else if (!value(depth + 1)) return false;
             space();

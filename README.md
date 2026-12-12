@@ -1,16 +1,22 @@
 # Nexora Launcher
 
-Nexora is an independent, early-stage Minecraft launcher project. The current work focuses on the desktop interface. Account sign-in, game installation, Java runtime management, and game launching are still planned.
+Nexora is an independent, early-stage Minecraft launcher project. Account sign-in, installation, and game launching are still planned.
 
 [![Made with Slint](https://raw.githubusercontent.com/slint-ui/slint/02bb0be28ad031bb84240ae752561f508e1e18e4/logo/MadeWithSlint-logo-whitebg.png)](https://slint.dev/)
 
 ## Project status
 
-Play lets you select a Java Edition game directory and an installed version below the landscape. Installations and Settings currently show only their page headings. See the [architecture notes](docs/architecture.md) for implementation details.
+Play lets you select a Java Edition game directory and an installed version below the landscape. Installations currently shows only its page heading. See the [architecture notes](docs/architecture.md) for implementation details.
 
 Each startup selects Nexora's own `.minecraft` beside the executable and creates its `versions` directory if missing. The Official option reads `%APPDATA%\.minecraft` on Windows, `~/.minecraft` on Ubuntu, or `~/Library/Application Support/minecraft` on macOS.
 
 Open **Game directory** and choose **+ Add directory** to select an existing game root with the system folder picker. Select the folder containing `versions`. Canceling keeps the current directory and version. Custom paths and selections last for the current session. Selecting a directory rescans it. The version list shows **None** when no clients are detected. Nexora does not download game files.
+
+## Settings
+
+**Java runtimes** scans installed runtimes at startup and on request. Automatic mode matches the selected game's Java major version, including inherited requirements. Older manifests without a requirement default to Java 8. With no game selected, the newest detected major is shown. Selecting a runtime manually saves the override across restarts and shows a warning for a version mismatch.
+
+**Launch arguments** stores JVM and game arguments separately. Use **Save arguments** to persist the fields in the user's Nexora preferences folder. Arguments are stored as plain text for future launching. Avoid entering credentials.
 
 ## Build
 

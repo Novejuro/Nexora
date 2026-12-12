@@ -96,7 +96,7 @@ std::optional<Manifest> load(const fs::path& path) {
 
 } // namespace
 
-std::vector<std::string> scan(const fs::path& root, std::error_code& error) {
+std::vector<Version> scan(const fs::path& root, std::error_code& error) {
     error.clear();
     if (root.empty() || !fs::is_directory(root, error)) {
         if (!error) error = std::make_error_code(std::errc::not_a_directory);
@@ -117,15 +117,17 @@ std::vector<std::string> scan(const fs::path& root, std::error_code& error) {
         manifests.emplace(id, std::move(*info));
     }
 
-    std::vector<std::string> found;
+    std::vector<Version> found;
     std::map<std::string, bool> checked;
     for (const auto& [id, info] : manifests) {
         const Manifest* current = &info;
+        int java = info.java;
         std::set<std::string> visited;
         while (!current->parent.empty() && visited.insert(current->id).second) {
             auto parent = manifests.find(current->parent);
             if (parent == manifests.end()) break;
             current = &parent->second;
+            if (!java) java = current->java;
         }
         if (!current->parent.empty() || current->mainClass.empty()) continue;
         const auto& jar = info.jar.empty() ? current->id : info.jar;
@@ -133,7 +135,7 @@ std::vector<std::string> scan(const fs::path& root, std::error_code& error) {
         if (!checked.contains(jar)) {
             checked[jar] = clientJar(jars.at(jar), manifests.at(jar).mainClass);
         }
-        if (checked.at(jar)) found.push_back(id);
+        if (checked.at(jar)) found.push_back({id, java ? java : 8});
     }
     return found;
 }

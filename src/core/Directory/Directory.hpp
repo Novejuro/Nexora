@@ -10,5 +10,9 @@ namespace Nexora::Directory {
     fs::path official();
     fs::path portable();
     std::string utf8(const fs::path& path);
-    std::vector<std::string> scan(const fs::path& root, std::error_code& error);
+    struct Version {
+        std::string id;
+        int java;
+    };
+    std::vector<Version> scan(const fs::path& root, std::error_code& error);
 }

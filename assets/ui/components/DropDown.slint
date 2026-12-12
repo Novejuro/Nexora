@@ -4,6 +4,7 @@ import { Label } from "Controls.slint";
 export component DropDown inherits Rectangle {
     in property <[string]> model;
     in property <bool> enabled: true;
+    in property <bool> open-below;
     in-out property <int> current-index: 0;
     callback selected(int);
     in property <string> action-text;
@@ -86,7 +87,7 @@ export component DropDown inherits Rectangle {
     menu := PopupWindow {
         width: root.width;
         height: (root.rows + (root.has-action ? 1 : 0)) * root.row-height + 8px;
-        y: -self.height - 4px;
+        y: root.open-below ? root.height + 4px : -self.height - 4px;
         close-policy: close-on-click-outside;
         forward-focus: navigation;
 
